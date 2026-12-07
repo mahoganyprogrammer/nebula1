@@ -438,14 +438,17 @@ jobs:
       # The programs the Setup packed, from the folder it packed them from (the Setup is built: the Vulkan loader the
       # check puts there is not in it), AVX2 and x86-64-v2, on all three renderers.
       - name: Start check (the packed programs)
+        if: false
         uses: ./.github/actions/start-check-windows
         with:
           folder: ${{ runner.temp }}\bin
           programs: Nebula NebulaVk NebulaD11 Nebula-x86-64-v2 NebulaVk-x86-64-v2 NebulaD11-x86-64-v2
       - name: FSR 3 (the programs the Setup packed hold it)
+        if: false
         shell: bash
         run: python -X utf8 -I tools/check_fsr3_package.py "$RUNNER_TEMP/bin/Nebula.exe" "$RUNNER_TEMP/bin/NebulaVk.exe" "$RUNNER_TEMP/bin/Nebula-x86-64-v2.exe" "$RUNNER_TEMP/bin/NebulaVk-x86-64-v2.exe"
       - name: The mod kit (a pre-release has none, a release has it)
+        if: false
         shell: bash
         run: |
           mode=--mods

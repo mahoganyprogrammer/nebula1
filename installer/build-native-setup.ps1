@@ -165,7 +165,7 @@ try {
 
     # The game's self-description, as LumaLink reads it from versions\<version>\luma: the rows, the type description,
     # the placement facts, and the services list this game module gives. A Setup with no mod support has none of it.
-    $NoMods=true
+    $NoMods = $true 
     if (-not $NoMods) {
     $luma = Join-Path $app 'luma'
     New-Item -ItemType Directory -Force $luma | Out-Null

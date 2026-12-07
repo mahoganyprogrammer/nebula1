@@ -344,14 +344,17 @@ jobs:
           ref: ${{ needs.release.outputs.ref }}
       - uses: dtolnay/rust-toolchain@stable
       - uses: actions/download-artifact@v8
+        if: false
         with:
           name: windows-hosts-avx2
           path: ${{ runner.temp }}/avx2
       - uses: actions/download-artifact@v8
+        if: false
         with:
           name: windows-hosts-x86-64-v2
           path: ${{ runner.temp }}/v2
       - uses: actions/download-artifact@v8
+        if: false
         with:
           name: windows-game
           path: ${{ runner.temp }}/game

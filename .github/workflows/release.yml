@@ -165,6 +165,7 @@ jobs:
 
   windows-hosts:
     name: Windows programs (${{ matrix.level }})
+    if: false
     needs: release
     runs-on: windows-2022
     timeout-minutes: 300
@@ -219,6 +220,7 @@ jobs:
 
   windows-game:
     name: Windows game module
+    if: false
     needs: release
     runs-on: windows-2022
     timeout-minutes: 300
@@ -328,9 +330,9 @@ jobs:
 
   windows-setup:
     name: Windows Setup
-    needs: [release, windows-hosts, windows-game, lumakit]
+    # needs: [release, windows-hosts, windows-game, lumakit]
     # The LumaKit job is skipped for a release with no mod support: its skipping is no failure.
-    if: ${{ !cancelled() && needs.release.result == 'success' && needs.windows-hosts.result == 'success' && needs.windows-game.result == 'success' && (needs.lumakit.result == 'success' || needs.lumakit.result == 'skipped') }}
+    # if: ${{ !cancelled() && needs.release.result == 'success' && needs.windows-hosts.result == 'success' && needs.windows-game.result == 'success' && (needs.lumakit.result == 'success' || needs.lumakit.result == 'skipped') }}
     runs-on: windows-2022
     timeout-minutes: 60
     env:

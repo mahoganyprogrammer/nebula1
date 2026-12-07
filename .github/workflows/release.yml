@@ -330,7 +330,7 @@ jobs:
 
   windows-setup:
     name: Windows Setup
-    needs: [release]
+    needs: [release, windows-hosts, windows-game]
     # , windows-hosts, windows-game, lumakit]
     # The LumaKit job is skipped for a release with no mod support: its skipping is no failure.
     # if: ${{ !cancelled() && needs.release.result == 'success' && needs.windows-hosts.result == 'success' && needs.windows-game.result == 'success' && (needs.lumakit.result == 'success' || needs.lumakit.result == 'skipped') }}

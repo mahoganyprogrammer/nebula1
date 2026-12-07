@@ -170,7 +170,7 @@ jobs:
     timeout-minutes: 300
     env:
       NEBULA_MODS: ${{ needs.release.outputs.mods }}
-      NEBULA_VERSION_SUFFIX: -beta.1
+      NEBULA_VERSION_SUFFIX: ${{ needs.release.outputs.suffix }}
       NEBULA_REQUIRE_FSR3: 'ON'
     strategy:
       fail-fast: false
@@ -191,6 +191,7 @@ jobs:
           NEBULA_DIAG_PUBLIC_KEY: ${{ vars.NEBULA_DIAG_PUBLIC_KEY }}
         run: bash tools/diag_endpoint_local.sh
       - name: Build Nebula, NebulaVk and NebulaD11
+        if: false
         shell: pwsh
         run: |
           . .\tools\enter_msvc_environment.ps1 | Out-Null
@@ -239,14 +240,12 @@ jobs:
           rm llvm.tar.xz
           llvm/bin/clang --version
       - name: Build the game module
+        if: false
         shell: pwsh
         run: |
-          $build = Join-Path $env:RUNNER_TEMP 'game'
-          $llvm = Join-Path $env:RUNNER_TEMP 'llvm\bin'
           # The players' build: ThinLTO with the profile in native/pgo. Both modules, the self-description and the
           # services list, for both CPU levels.
           # The build's log: tools/gate/pgo.py check reads how much of the profile is out of date (P-014).
-          $log = Join-Path $env:RUNNER_TEMP 'game-build.log'
           # No mod support (NEBULA_MODS=OFF): the plain module only, no rows, no self-description.
           $build = Join-Path $env:RUNNER_TEMP 'game'
           $llvm  = Join-Path $env:RUNNER_TEMP 'llvm\bin'
@@ -261,22 +260,12 @@ jobs:
           $out = Join-Path $env:RUNNER_TEMP 'out'
           New-Item -ItemType Directory -Force (Join-Path $out 'bin\x86-64-v2') | Out-Null
 
-          Copy-Item (Join-Path $build 'smg_game_plain.dll')          (Join-Path $out 'bin')
+          Copy-Item (Join-Path $build 'smg_game_plain.dll')           (Join-Path $out 'bin')
           Copy-Item (Join-Path $build 'x86-64-v2\smg_game_plain.dll') (Join-Path $out 'bin\x86-64-v2')
 
           if ($env:NEBULA_MODS -ne 'OFF') {
             Copy-Item (Join-Path $build 'smg_game.dll')               (Join-Path $out 'bin')
             Copy-Item (Join-Path $build 'x86-64-v2\smg_game.dll')     (Join-Path $out 'bin\x86-64-v2')
-          }
-          Write-Host "upload path (env)  : $(Join-Path $env:RUNNER_TEMP 'out')"
-          Write-Host "upload path (mixed): $env:RUNNER_TEMP/out"
-          Write-Host "upload path (resolved): $((Resolve-Path $out -ErrorAction SilentlyContinue).Path)"
-          Write-Host "exists              : $(Test-Path $out)"
-          Write-Host "=== contents of $out ==="
-          if (Test-Path $out) {
-            Get-ChildItem -Path $out -Recurse | Select-Object FullName, Length | Format-Table -AutoSize
-          } else {
-            Write-Host "(missing)"
           }
       - uses: actions/upload-artifact@v7
         with:
@@ -372,7 +361,41 @@ jobs:
             "https://github.com/microsoft/DirectXShaderCompiler/releases/download/$DXC_RELEASE/$DXC_ARCHIVE"
           # The archive's paths use backslashes, which unzip warns about (exit 1); .NET's reader takes them as folders.
           pwsh -NoProfile -Command 'Expand-Archive -LiteralPath dxc.zip -DestinationPath dxc'
+      - name: Create dummy exe/dll artifacts (upstream jobs skipped)
+        shell: pwsh
+        run: |
+          $t = $env:RUNNER_TEMP
+
+          # --- game/bin : the game module DLLs ---
+          $gameBin   = Join-Path $t 'game\bin'
+          $gameBinV2 = Join-Path $t 'game\bin\x86-64-v2'
+          New-Item -ItemType Directory -Force $gameBin, $gameBinV2 | Out-Null
+          foreach ($dir in $gameBin, $gameBinV2) {
+            foreach ($n in 'smg_game_plain.dll','smg_game.dll') {
+              Set-Content -Path (Join-Path $dir $n) -Value "dummy dll $n" -NoNewline
+            }
+          }
+
+          # --- avx2 : host programs ---
+          $avx2 = Join-Path $t 'avx2'
+          New-Item -ItemType Directory -Force $avx2 | Out-Null
+          foreach ($n in 'Nebula.exe','NebulaVk.exe','NebulaD11.exe') {
+            Set-Content -Path (Join-Path $avx2 $n) -Value "dummy exe $n" -NoNewline
+          }
+
+          # --- v2 : x86-64-v2 programs ---
+          $v2 = Join-Path $t 'v2'
+          New-Item -ItemType Directory -Force $v2 | Out-Null
+          foreach ($n in 'Nebula-x86-64-v2.exe','NebulaVk-x86-64-v2.exe','NebulaD11-x86-64-v2.exe') {
+            Set-Content -Path (Join-Path $v2 $n) -Value "dummy exe $n" -NoNewline
+          }
+
+          Write-Host "=== dummy artifact tree ==="
+          Get-ChildItem -Path $t -Recurse -Depth 3 |
+            Select-Object @{n='Rel';e={ $_.FullName.Substring($t.Length+1) }}, Length |
+            Format-Table -AutoSize
       - name: Build the Setup
+        if: false
         shell: pwsh
         env:
           VERSION: ${{ needs.release.outputs.version }}

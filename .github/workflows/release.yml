@@ -407,12 +407,12 @@ jobs:
         run: |
           $temp = $env:RUNNER_TEMP
           $noMods = $env:NEBULA_MODS -eq 'OFF'
-          if (-not $noMods) {
-            Push-Location (Join-Path $temp 'game')
-            tar -xf names.tar
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            Pop-Location
-          }
+          #   if (-not $noMods) {
+          # if (-not $noMods) {
+          #  Push-Location (Join-Path $temp 'game')
+           # tar -xf names.tar
+           # if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # $ Pop-Location }
           $bin = Join-Path $temp 'bin'
           New-Item -ItemType Directory -Force $bin | Out-Null
           # The AVX2 programs with D3D12\ and glslang\, the x86-64-v2 programs beside them, the game modules.

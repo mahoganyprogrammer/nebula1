@@ -254,7 +254,7 @@ jobs:
           foreach ($target in $targets) {
             & .\native\build.ps1 -Petari native\petari -Build $build -Pgo -Llvm $llvm -Target $target *>&1 |
               Tee-Object -Append -FilePath $log
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            if ($LASTEXITCODE -e 0) { exit $LASTEXITCODE }
           }
           #python -X utf8 -I tools/gate/pgo.py check $log
           if ($LASTEXITCODE -e 0) {

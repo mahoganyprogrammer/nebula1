@@ -295,10 +295,9 @@ jobs:
 
   lumakit:
     name: LumaKit check
-    if: false
     needs: [release, windows-game]
     # LumaKit is a mod: a release with no mod support (a pre-release) has no use for it, and nothing needs its result.
-    if: ${{ needs.release.outputs.mods == 'ON' }}
+    if: ${{ needs.release.outputs.mods == 'ON' && false}}
     runs-on: windows-2022
     timeout-minutes: 60
     steps:

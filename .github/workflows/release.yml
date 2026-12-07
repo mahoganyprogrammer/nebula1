@@ -170,7 +170,7 @@ jobs:
     timeout-minutes: 300
     env:
       NEBULA_MODS: ${{ needs.release.outputs.mods }}
-      NEBULA_VERSION_SUFFIX: -beta
+      NEBULA_VERSION_SUFFIX: -beta.1
       NEBULA_REQUIRE_FSR3: 'ON'
     strategy:
       fail-fast: false

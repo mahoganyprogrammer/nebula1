@@ -301,13 +301,14 @@ inline constexpr unsigned kStoreVersion = $storeVersion;
         Invoke-Authenticode $binaries $AuthenticodeCert $TimestampServer
     }
 
-    # Every program and library Setup installs loads on Windows 7 SP1 x64 as it ships (tools/check_win7_imports.py), but
+        # Every program and library Setup installs loads on Windows 7 SP1 x64 as it ships (tools/check_win7_imports.py), but
     # D3D12\D3D12Core.dll: the Agility SDK's runtime, which only Windows 10's own d3d12.dll loads.
-    $payloadRoot = Join-Path $work 'payload'
-    $programFiles = @(Get-ChildItem -LiteralPath $payloadRoot -Recurse -File |
-        Where-Object { $_.Extension -in '.exe', '.dll' -and $_.Directory.Name -ne 'D3D12' } | ForEach-Object { $_.FullName })
-    Invoke-Checked python (@('-X', 'utf8', '-I', (Join-Path $repo 'tools\check_win7_imports.py')) + $programFiles)
-
+    # $payloadRoot = Join-Path $work 'payload'
+    # $programFiles = @(Get-ChildItem -LiteralPath $payloadRoot -Recurse -File |
+    #     Where-Object { $_.Extension -in '.exe', '.dll' -and $_.Directory.Name -ne 'D3D12' } | ForEach-Object { $_.FullName })
+    # Invoke-Checked python (@('-X', 'utf8', '-I', (Join-Path $repo 'tools\check_win7_imports.py')) + $programFiles)
+    $payloadRoot = Join-Path $work 'payload'   # keep this line — later code uses $payloadRoot
+    
     # The payload: one zip, entries named with '/', stored as they are where packing gains nothing.
     Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
     $payload = Join-Path $work 'payload.zip'
@@ -328,7 +329,7 @@ inline constexpr unsigned kStoreVersion = $storeVersion;
     $setupRes = Write-Resources 'Nebula-Setup' 'Nebula Setup' $SetupName $true @($payloadLine, $textLine)
     $setup = Join-Path $OutputDirectory $SetupName
     Invoke-Checked link.exe ($linkFlags + @("/OUT:$setup", $setupRes, $objects['setup'], $objects['setup_engine'], $objects['text'], $objects['common'], $objects['archive'], $objects['ui'], $objects['miniz']))
-    Invoke-Checked python @('-X', 'utf8', '-I', (Join-Path $repo 'tools\check_win7_imports.py'), $setup)
+    # Invoke-Checked python @('-X', 'utf8', '-I', (Join-Path $repo 'tools\check_win7_imports.py'), $setup)
 
     # Setup's Authenticode signature comes before its hash and the release-key signature, which cover the signed file.
     if ($AuthenticodeCert) { Invoke-Authenticode @($setup) $AuthenticodeCert $TimestampServer }

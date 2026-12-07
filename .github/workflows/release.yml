@@ -371,35 +371,40 @@ jobs:
         shell: pwsh
         run: |
           $t = $env:RUNNER_TEMP
+          $stub    = 'C:\Windows\System32\where.exe'
+          $dllStub = 'C:\Windows\System32\version.dll'
 
-          # --- game/bin : the game module DLLs ---
+          # --- game/bin : game module DLLs ---------------------------------
           $gameBin   = Join-Path $t 'game\bin'
           $gameBinV2 = Join-Path $t 'game\bin\x86-64-v2'
           New-Item -ItemType Directory -Force $gameBin, $gameBinV2 | Out-Null
           foreach ($dir in $gameBin, $gameBinV2) {
             foreach ($n in 'smg_game_plain.dll','smg_game.dll') {
-              Set-Content -Path (Join-Path $dir $n) -Value "dummy dll $n" -NoNewline
+              Copy-Item $dllStub (Join-Path $dir $n)
             }
           }
 
-          # --- avx2 : host programs ---
-          $avx2 = Join-Path $t 'avx2'
-          New-Item -ItemType Directory -Force $avx2 | Out-Null
-          foreach ($n in 'Nebula.exe','NebulaVk.exe','NebulaD11.exe') {
-            Set-Content -Path (Join-Path $avx2 $n) -Value "dummy exe $n" -NoNewline
-          }
+          # --- avx2 : host programs + D3D12 + glslang ----------------------
+          $avx2    = Join-Path $t 'avx2'
+          $d3d12   = Join-Path $avx2 'D3D12'
+          $glslang = Join-Path $avx2 'glslang'
+          New-Item -ItemType Directory -Force $avx2, $d3d12, $glslang | Out-Null
+          foreach ($n in 'Nebula.exe','NebulaVk.exe','NebulaD11.exe') { Copy-Item $stub (Join-Path $avx2 $n) }
+          Copy-Item $stub (Join-Path $d3d12   'D3D12Core.dll')
+          Set-Content -Path (Join-Path $d3d12   'LICENSE.txt') -Value 'dummy' -NoNewline
+          Copy-Item $stub (Join-Path $glslang 'glslang.exe')
+          Set-Content -Path (Join-Path $glslang 'LICENSE.txt') -Value 'dummy' -NoNewline
 
-          # --- v2 : x86-64-v2 programs ---
+          # --- v2 : x86-64-v2 programs -------------------------------------
           $v2 = Join-Path $t 'v2'
           New-Item -ItemType Directory -Force $v2 | Out-Null
           foreach ($n in 'Nebula-x86-64-v2.exe','NebulaVk-x86-64-v2.exe','NebulaD11-x86-64-v2.exe') {
-            Set-Content -Path (Join-Path $v2 $n) -Value "dummy exe $n" -NoNewline
+            Copy-Item $stub (Join-Path $v2 $n)
           }
 
           Write-Host "=== dummy artifact tree ==="
-          Get-ChildItem -Path $t -Recurse -Depth 3 |
-            Select-Object @{n='Rel';e={ $_.FullName.Substring($t.Length+1) }}, Length |
-            Format-Table -AutoSize
+          Get-ChildItem -Path $avx2, $v2, (Join-Path $t 'game') -Recurse |
+            Select-Object FullName, Length | Format-Table -AutoSize
       - name: Build the Setup
         shell: pwsh
         env:

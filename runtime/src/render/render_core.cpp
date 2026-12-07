@@ -2130,6 +2130,20 @@ void RenderCore::begin_walk_frame(ListEntry& entry) {
         matrix_bytes += std::size_t{core::light_set_rows(list.light_sets[s].count)} * 16u;
     }
     matrix_bytes += std::size_t{list.instance_row_count} * 16u;
+    // The compose pass's share (draw_walker.cpp prepare_walk): the cameras and their inverses, the page its rows end on,
+    // and the list's packed inputs where the ring's kept region does not hold them, which the walk then copies into the
+    // frame's bytes. Those were left out, and a frame after a new ring (a new device: each change of the benchmark's
+    // settings) copied 190 KB of inputs past what it asked for and stopped the game (measured on a Mac Studio, M1 Max,
+    // Metal: "UploadRing 'matrix' exhausted: request 190784 B at frame-used 213264/196608 B"). A list not yet packed counts
+    // its rows' size again for them (its inputs measured at 0.95 of its rows there).
+    matrix_bytes += std::size_t{list.camera_count} * 6u * 16u + 16u + compose::kPageBytes + 16u;
+    {
+        const core::ListData& data = entry.data;
+        const bool kept = data.compose_kept && data.compose_kept_identity == renderer_.matrix_ring().kept_identity();
+        if (!kept) {
+            matrix_bytes += !data.compose_inputs.empty() ? data.compose_inputs.size() * sizeof(float) + 16u : matrix_bytes;
+        }
+    }
     std::size_t constant_bytes = std::size_t{list.view_count} * (sizeof(core::ViewRows) + 255u);
     for (std::uint32_t c = 0; c < list.constants_count; ++c) {
         const auto& constants = list.constants[c];

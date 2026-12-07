@@ -400,7 +400,6 @@ jobs:
             Select-Object @{n='Rel';e={ $_.FullName.Substring($t.Length+1) }}, Length |
             Format-Table -AutoSize
       - name: Build the Setup
-        if: false
         shell: pwsh
         env:
           VERSION: ${{ needs.release.outputs.version }}

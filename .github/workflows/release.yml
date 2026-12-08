@@ -170,7 +170,7 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 300
     env:
-      NEBULA_MODS: OFF
+      NEBULA_MODS: ON
       NEBULA_VERSION_SUFFIX: -beta.1
       NEBULA_REQUIRE_FSR3: 'ON'
     strategy:
@@ -225,7 +225,7 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 300
     env:
-      NEBULA_MODS: ${{ needs.release.outputs.mods }}
+      NEBULA_MODS: ON
       NEBULA_VERSION_SUFFIX: ${{ needs.release.outputs.suffix }}
     steps:
       - uses: actions/checkout@v7
@@ -337,7 +337,7 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 60
     env:
-      NEBULA_MODS: ${{ needs.release.outputs.mods }}
+      NEBULA_MODS: ON
       NEBULA_VERSION_SUFFIX: ${{ needs.release.outputs.suffix }}
     steps:
       - uses: actions/checkout@v7
